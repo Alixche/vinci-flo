@@ -1,0 +1,23 @@
+// État de l’application et enregistrement dans le navigateur (localStorage).
+let S=structuredClone(DEF);   // réglages
+let DAYS={};                  // journées : "AAAA-MM-JJ" -> {date, vacations:[...], astreinte}
+let curDate, payY, payM, screen="jour";
+
+function cleanDay(day){
+  return{date:day.date,astreinte:day.astreinte||"none",vacations:day.vacations.map(v=>{
+    const o={id:v.id||uid(),mode:v.mode==="duree"?"duree":"horaires",categorie:v.categorie||"",note:v.note||""};
+    if(o.mode==="duree"){o.duree=+v.duree||0;if(v.nuit===true||v.nuit===false)o.nuit=v.nuit}else{o.debut=v.debut||"";o.fin=v.fin||"";o.pause=+v.pause||0}
+    if(v.panier===true||v.panier===false)o.panier=v.panier;return o})};
+}
+const timers={};
+function saveSoon(dk,now){
+  localSave();clearTimeout(timers[dk]);
+  const commit=()=>{timers[dk]=null;const day=DAYS[dk];
+    if(!day||(!day.vacations.length&&(day.astreinte||"none")==="none")){delete DAYS[dk];persist("d-"+dk,null)}
+    else persist("d-"+dk,cleanDay(day))};
+  if(now)commit();else timers[dk]=setTimeout(commit,600);
+}
+function persist(id,data){localSave()}
+function localSave(){try{localStorage.setItem(LS,JSON.stringify({settings:S,days:DAYS}))}catch(e){}}
+function mergeSettings(o){const s={...structuredClone(DEF),...(o||{})};if(!Array.isArray(s.categories))s.categories=[...DEF.categories];return s}
+function localLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||"null");if(j){S=mergeSettings(j.settings);DAYS=j.days||{}}}catch(e){}}

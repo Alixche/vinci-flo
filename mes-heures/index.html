@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mes heures</title>
+<meta name="theme-color" content="#192030">
+<meta name="description" content="Suivi des heures, paniers, astreintes et paie estimée">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="band" aria-live="polite">
+  <div class="band-in">
+    <div><span class="band-l" id="bLabel">Mois en cours</span><span class="band-h" id="bHours">0 h 00</span></div>
+    <div class="band-m" id="bMoney">0,00 €<small id="bGoal"></small></div>
+  </div>
+  <div class="bar" id="bBarWrap" hidden><i id="bBar"></i></div>
+</div>
+
+<main class="wrap">
+
+  <!-- Écran 1 : Journée -->
+  <section id="v-jour" class="stack">
+    <div class="daynav">
+      <button class="navbtn" id="dPrev" aria-label="Jour précédent">‹</button>
+      <input type="date" id="dDate" class="inp" aria-label="Date">
+      <button class="navbtn" id="dNext" aria-label="Jour suivant">›</button>
+    </div>
+    <div class="dayhead">
+      <h2 class="screen" id="dLabel"></h2>
+      <button class="linkbtn" id="dToday">Aujourd’hui</button>
+    </div>
+    <div class="daytag" id="dTag" hidden></div>
+    <div id="actList" class="stack"></div>
+    <button class="addact" id="addAct">+ Ajouter une activité</button>
+    <div class="panel" id="astrBox" hidden>
+      <h3>Astreinte</h3>
+      <div class="seg" role="group" aria-label="Astreinte">
+        <button data-a="none">Pas d’astreinte</button>
+        <button data-a="non">Non effectuée</button>
+        <button data-a="oui">Effectuée</button>
+      </div>
+    </div>
+    <div class="daytotal"><span>Total de la journée</span><b id="dTotal">0 h 00</b></div>
+  </section>
+
+  <!-- Écran 2 : Mois -->
+  <section id="v-mois" class="stack" hidden>
+    <div class="period">
+      <button class="navbtn" id="pPrev" aria-label="Période précédente">‹</button>
+      <div><h2 class="screen" id="pTitle"></h2><div class="range" id="pRange"></div></div>
+      <button class="navbtn" id="pNext" aria-label="Période suivante">›</button>
+    </div>
+    <div class="panel" id="goalBox"></div>
+    <div class="panel">
+      <h3>Récapitulatif</h3>
+      <div id="warnRates" class="warn" hidden>Renseignez votre taux horaire dans Réglages pour obtenir un montant.</div>
+      <table class="slip">
+        <thead><tr><th colspan="2">Élément</th><th>Quantité</th><th class="rate">Taux</th><th>Montant</th></tr></thead>
+        <tbody id="slipBody"></tbody>
+        <tfoot><tr><td colspan="3" id="totLabel">Total brut estimé</td><td class="rate"></td><td id="total">0,00 €</td></tr></tfoot>
+      </table>
+      <div class="counters" id="counters"></div>
+    </div>
+    <div class="panel">
+      <h3>Heures par activité</h3>
+      <ul class="cats" id="catBreak"></ul>
+    </div>
+    <div class="panel">
+      <h3>Calendrier</h3>
+      <div class="cal-head"><div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div></div>
+      <div class="cal" id="cal"></div>
+      <div class="legend">
+        <span><i style="background:var(--day)"></i>Jour</span>
+        <span><i style="background:var(--night)"></i>Nuit, dimanche, férié</span>
+        <span><span class="chip oui">Astr.</span> effectuée</span>
+        <span><span class="chip non">Astr.</span> non effectuée</span>
+      </div>
+      <p class="hint">Touchez un jour pour ouvrir sa saisie.</p>
+    </div>
+    <div class="panel">
+      <h3>Exporter le mois</h3>
+      <div class="row">
+        <button class="btn ghost small" data-exp="pdf">PDF</button>
+        <button class="btn ghost small" data-exp="xlsx">Excel</button>
+        <button class="btn ghost small" data-exp="csv">CSV</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Écran 3 : Réglages -->
+  <section id="v-reg" class="stack" hidden>
+    <h2 class="screen">Réglages</h2>
+    <div class="panel">
+      <h3>Taux horaires</h3>
+      <div class="fields">
+        <label class="f">Taux de jour (€/h)<input type="number" id="sTJ" min="0" step="0.01" inputmode="decimal"></label>
+        <label class="f">Nuit, dimanche, férié (€/h)<input type="number" id="sTN" min="0" step="0.01" inputmode="decimal"></label>
+      </div>
+      <p class="hint">Un seul taux pour tout ? Mettez la même valeur dans les deux champs.</p>
+    </div>
+    <div class="panel">
+      <h3>Objectif du mois</h3>
+      <div class="fields">
+        <label class="f">Montant visé (€)<input type="number" id="sOM" min="0" step="10" inputmode="decimal" placeholder="Aucun"></label>
+        <label class="f">Heures visées<input type="number" id="sOH" min="0" step="1" inputmode="decimal" placeholder="Aucun"></label>
+      </div>
+      <p class="hint">Le bandeau du haut et l’écran Mois indiquent ce qu’il reste à faire.</p>
+    </div>
+    <div class="panel">
+      <h3>Activités</h3>
+      <ul class="catlist" id="catList"></ul>
+      <div class="addrow"><input class="inp" id="newCatS" placeholder="Nom du bateau, de la barge…" aria-label="Nouvelle activité"><button class="btn small" id="addCatS">Ajouter</button></div>
+    </div>
+    <div class="panel">
+      <h3>Panier et astreintes</h3>
+      <div class="fields">
+        <label class="f full">Panier repas (€)<input type="number" id="sPan" min="0" step="0.01" inputmode="decimal"></label>
+        <label class="f">Astreinte effectuée (€)<input type="number" id="sAE" min="0" step="0.01" inputmode="decimal"></label>
+        <label class="f">Astreinte non effectuée (€)<input type="number" id="sAN" min="0" step="0.01" inputmode="decimal"></label>
+      </div>
+      <p class="hint">Un panier est compté pour chaque activité de plus de 6 h (pause déduite), modifiable au cas par cas.</p>
+    </div>
+    <div class="panel">
+      <h3>Nuit et période de paie</h3>
+      <div class="fields">
+        <label class="f">Début de la nuit<input type="time" id="sND"></label>
+        <label class="f">Fin de la nuit<input type="time" id="sNF"></label>
+        <label class="f">Mois de paie : du jour<input type="number" id="sPD" min="1" max="31" step="1" inputmode="numeric"></label>
+        <label class="f">au jour<input type="number" id="sPF" min="1" max="31" step="1" inputmode="numeric"></label>
+        <label class="check full"><input type="checkbox" id="sPent">Lundi de Pentecôte férié</label>
+      </div>
+      <p class="hint">Du 21 au 20 : la période commence le mois précédent. Du 1 au 31 : mois civil.</p>
+      <div class="err" id="sErr" role="alert"></div>
+    </div>
+    <div class="panel">
+      <h3>Sauvegarde</h3>
+      <p class="hint" style="margin-top:0">Vos données sont enregistrées sur ce téléphone. Gardez une copie de temps en temps, par exemple en fin de mois : elle permet de tout récupérer après un changement de téléphone ou un effacement de Chrome.</p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn small" id="backupBtn">Sauvegarder mes données</button>
+        <button class="btn ghost small" id="restoreBtn">Restaurer une sauvegarde</button>
+        <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+      </div>
+      <p class="hint" id="backupInfo"></p>
+    </div>
+    <p class="sync" id="syncInfo"></p>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="Navigation">
+  <div class="tabbar-in">
+    <button data-go="jour" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Journée</button>
+    <button data-go="mois"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>Mois</button>
+    <button data-go="reg"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Réglages</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Bibliothèques d’export (copiées en local pour marcher hors ligne) -->
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/jspdf.plugin.autotable.min.js"></script>
+<script src="lib/xlsx.full.min.js"></script>
+
+<!-- Application (l’ordre compte) -->
+<script src="js/utils.js"></script>
+<script src="js/calculs.js"></script>
+<script src="js/stockage.js"></script>
+<script src="js/journee.js"></script>
+<script src="js/mois.js"></script>
+<script src="js/reglages.js"></script>
+<script src="js/exports.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

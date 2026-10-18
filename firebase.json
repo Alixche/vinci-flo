@@ -1,0 +1,13 @@
+{
+  "hosting": {
+    "site": "vinci-flo",
+    "public": "mes-heures",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "**/README.md"],
+    "headers": [
+      {
+        "source": "**/*.@(html|js|css|json)",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
+    ]
+  }
+}
