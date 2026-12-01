@@ -6,7 +6,7 @@ function renderJour(){
   $("dLabel").textContent=cap(JOURS[d.getDay()])+" "+d.getDate()+" "+MOIS[d.getMonth()];
   const hol=holidayName(curDate);
   $("dTag").hidden=!(hol||isSunday(curDate));
-  $("dTag").textContent=hol?hol+" : heures au taux nuit/férié":"Dimanche : heures au taux nuit/férié";
+  $("dTag").textContent=hol?hol+" : heures comptées en nuit/dim./férié":"Dimanche : heures comptées en nuit/dim./férié";
   $("dToday").hidden=curDate===key(new Date());
   renderActs();
   $("astrBox").hidden=!isWeekend(curDate);
@@ -35,7 +35,7 @@ function buildAct(v,idx){
    '<div class="seg" role="group" aria-label="Mode de saisie"><button type="button" data-m="horaires">Horaires</button><button type="button" data-m="duree">Durée</button></div></div>'+
    '<div class="newcat" hidden><input class="inp" placeholder="Nom de la nouvelle activité" aria-label="Nouvelle activité"><button type="button" class="btn small">Ajouter</button><button type="button" class="btn ghost small">Annuler</button></div>'+
    '<div class="fields three m-h"><label class="f">Début<input type="time" data-k="debut"></label><label class="f">Fin<input type="time" data-k="fin"></label><label class="f">Pause (min)<input type="number" min="0" step="5" inputmode="numeric" data-k="pause" placeholder="0"></label></div>'+
-   '<div class="fields m-d"><label class="f">Durée (h)<input type="text" inputmode="decimal" data-k="duree" placeholder="ex. 7,5 ou 7h30"></label><label class="f">Taux<select data-k="nuit"><option value="0">Jour</option><option value="1">Nuit, dim., férié</option></select></label></div>'+
+   '<div class="fields m-d"><label class="f">Durée (h)<input type="text" inputmode="decimal" data-k="duree" placeholder="ex. 7,5 ou 7h30"></label><label class="f">Type d’heures<select data-k="nuit"><option value="0">Jour</option><option value="1">Nuit, dim., férié</option></select></label></div>'+
    '<div class="fields"><label class="f full">Remarques (optionnel)<textarea rows="2" data-k="note" placeholder="Détails techniques, observations…"></textarea></label></div>'+
    '<div class="act-info"></div>'+
    '<div class="act-foot"><label><input type="checkbox" data-k="panier"> Panier repas</label><span class="pm"></span><button type="button" class="del">Supprimer</button></div>';

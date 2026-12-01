@@ -1,11 +1,11 @@
 // Constantes, formats, dates, jours fériés et petites aides d’affichage.
 const $=id=>document.getElementById(id);
-const DEF={tauxJour:0,tauxNuit:0,panier:0,astrEff:0,astrNon:0,nuitDebut:"22:00",nuitFin:"06:00",paieDebut:21,paieFin:20,pentecote:true,
-  objMontant:0,objHeures:0,categories:["Maintenance","Bateau","Barge"],lastCat:""};
+const DEF={nuitDebut:"22:00",nuitFin:"06:00",paieDebut:21,periodes:[],pentecote:true,
+  objHeures:0,categories:["Maintenance","Bateau","Barge"],lastCat:""};
+const OLD_KEYS=["tauxJour","tauxNuit","panier","astrEff","astrNon","objMontant","paieFin"];
 const LS="mes-vacations-v1";
 const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
-const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
 const num2=new Intl.NumberFormat("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
 
 

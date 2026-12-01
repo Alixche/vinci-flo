@@ -1,30 +1,33 @@
-// Écran Mois : objectif, récapitulatif, heures par activité, calendrier.
+// Écran Mois : choix de la période, objectif, récapitulatif, heures par activité, calendrier.
 function renderMois(){
-  const r=summary(payY,payM),p=r.p;
-  $("pTitle").textContent=cap(MOIS[payM])+" "+payY;
-  $("pRange").textContent="du "+p.start.getDate()+" "+MOIS[p.start.getMonth()]+" au "+p.end.getDate()+" "+MOIS[p.end.getMonth()];
+  const p=periodFor(selDk),r=summary(p);
+  $("pTitle").textContent=cap(periodLabel(p,true));
+  $("pRange").textContent=(p.custom?"Dates choisies":"Dates automatiques")+" · "+periodDays(p).length+" jours";
+  // Liste déroulante des périodes
+  const sel=$("pSelect");sel.textContent="";
+  const list=allPeriods();if(!list.some(x=>x.s===p.s))list.push(p),list.sort((a,b)=>b.s.localeCompare(a.s));
+  list.forEach(x=>{const m=summary(x).min;sel.add(new Option(cap(periodLabel(x,true))+(m?" · "+fmtH(m):""),x.s))});
+  sel.value=p.s;
+  // Modification des dates
+  $("pDebut").value=p.s;$("pFin").value=p.e;$("pErr").textContent="";$("pReset").hidden=!p.custom;
   // Objectif
-  const gb=$("goalBox");gb.textContent="";const h3=document.createElement("h3");h3.textContent="Objectif du mois";gb.append(h3);
+  const gb=$("goalBox");gb.textContent="";const h3=document.createElement("h3");h3.textContent="Objectif d’heures";gb.append(h3);
   const g=goalInfo(r);
-  if(!g.length){const pp=document.createElement("p");pp.className="hint";pp.style.margin="0";pp.textContent="Aucun objectif. Fixez un montant ou un nombre d’heures dans Réglages pour savoir quand vous pouvez lever le pied.";gb.append(pp);
+  if(!g.length){const pp=document.createElement("p");pp.className="hint";pp.style.margin="0";pp.textContent="Aucun objectif. Fixez un nombre d’heures dans Réglages pour savoir où vous en êtes.";gb.append(pp);
     const b=document.createElement("button");b.className="linkbtn";b.textContent="Fixer un objectif";b.onclick=()=>go("reg");gb.append(b)}
   g.forEach(x=>{const d=document.createElement("div");d.className="goal";
     d.innerHTML='<div class="goal-l"><span></span><span><b></b> sur <span></span></span></div><div class="gbar"><i></i></div><p></p>';
     d.querySelector(".goal-l>span").textContent=x.label;d.querySelector("b").textContent=x.now;d.querySelector(".goal-l>span:last-child>span").textContent=x.target;
     const i=d.querySelector(".gbar i");i.style.width=x.pct+"%";i.classList.toggle("done",x.done);
     const pp=d.querySelector("p");pp.textContent=x.text;pp.classList.toggle("done",x.done);gb.append(d)});
-  // Bulletin
-  $("warnRates").hidden=!!(+S.tauxJour||+S.tauxNuit);
-  const rows=[["var(--day)","Heures de jour",fmtH(r.dayMin),+S.tauxJour||0,r.mDay],["var(--night)","Heures de nuit, dimanche, férié",fmtH(r.nightMin),+S.tauxNuit||0,r.mNight]];
-  if(+S.panier||r.paniers)rows.push(["var(--muted)","Paniers repas",String(r.paniers),+S.panier||0,r.mPan]);
-  if(+S.astrEff)rows.push(["transparent","Astreintes effectuées",String(r.astr.oui),+S.astrEff,r.mAE]);
-  if(+S.astrNon)rows.push(["transparent","Astreintes non effectuées",String(r.astr.non),+S.astrNon,r.mAN]);
+  // Récapitulatif des heures
+  const rows=[["var(--day)","Heures de jour",fmtH(r.dayMin)],["var(--night)","Heures de nuit, dimanche, férié",fmtH(r.nightMin)]];
   const tb=$("slipBody");tb.textContent="";
-  rows.forEach(([c,l,qt,t,m])=>{const tr=document.createElement("tr");tr.innerHTML='<td class="sw"><i></i></td><td></td><td></td><td class="rate"></td><td></td>';
-    tr.cells[0].firstChild.style.background=c;tr.cells[1].textContent=l;tr.cells[2].textContent=qt;tr.cells[3].textContent=eur.format(t);tr.cells[4].textContent=eur.format(m);tb.append(tr)});
-  $("total").textContent=eur.format(r.total);
+  rows.forEach(([c,l,qt])=>{const tr=document.createElement("tr");tr.innerHTML='<td class="sw"><i></i></td><td></td><td></td>';
+    tr.cells[0].firstChild.style.background=c;tr.cells[1].textContent=l;tr.cells[2].textContent=qt;tb.append(tr)});
+  $("total").textContent=fmtH(r.min);
   const c=$("counters");c.textContent="";
-  [["Total",fmtH(r.min)],["Paniers",r.paniers],["Astreintes effectuées",r.astr.oui],["non effectuées",r.astr.non],["Week-ends sans astreinte",r.astr.none]]
+  [["Jours travaillés",r.jours],["Paniers",r.paniers],["Astreintes effectuées",r.astr.oui],["non effectuées",r.astr.non],["Week-ends sans astreinte",r.astr.none]]
     .forEach(([l,v])=>{const s=document.createElement("span");s.append(l+" : ");const b=document.createElement("b");b.textContent=v;s.append(b);c.append(s)});
   // Par activité
   const cb=$("catBreak");cb.textContent="";
@@ -59,5 +62,19 @@ function renderCal(p){
     cal.append(b);
   }
 }
-$("pPrev").onclick=()=>{payM--;if(payM<0){payM=11;payY--}renderMois()};
-$("pNext").onclick=()=>{payM++;if(payM>11){payM=0;payY++}renderMois()};
+function showPeriod(p){selDk=p.s;renderMois();renderBand()}
+$("pPrev").onclick=()=>showPeriod(prevPeriod(periodFor(selDk)));
+$("pNext").onclick=()=>showPeriod(nextPeriod(periodFor(selDk)));
+$("pSelect").addEventListener("change",e=>showPeriod(periodFor(e.target.value)));
+$("pSave").onclick=()=>{
+  const a=$("pDebut").value,b=$("pFin").value;
+  if(!a||!b){$("pErr").textContent="Indiquez la date de début et la date de fin.";return}
+  if(a>b){$("pErr").textContent="La date de fin doit être après la date de début.";return}
+  if((parse(b)-parse(a))/864e5>366){$("pErr").textContent="Une période ne peut pas dépasser un an.";return}
+  setCustomPeriod(a,b);persist("settings",S);
+  $("pEdit").open=false;showPeriod(periodFor(a));toast("Période enregistrée : "+periodLabel(periodFor(a),true));
+};
+$("pReset").onclick=()=>{
+  const p=periodFor(selDk);removeCustomPeriod(p);persist("settings",S);
+  $("pEdit").open=false;showPeriod(periodFor(p.s));toast("Dates automatiques rétablies");
+};

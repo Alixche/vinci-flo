@@ -1,9 +1,11 @@
 // Bandeau du mois, navigation entre écrans et démarrage.
+// Le bandeau suit la période affichée : celle du jour ouvert (écran Journée)
+// ou celle choisie dans l’écran Mois.
 function renderBand(){
-  const[y,m]=payOf(parse(curDate));const r=summary(y,m);
-  $("bLabel").textContent="Paie "+de(m)+MOIS[m]+" "+y;
+  const p=periodFor(screen==="mois"&&selDk?selDk:curDate),r=summary(p);
+  const today=key(new Date()),now=p.s<=today&&today<=p.e;
+  $("bLabel").textContent=(now?"Période en cours, ":"Période ")+periodLabel(p);
   $("bHours").textContent=fmtH(r.min);
-  $("bMoney").firstChild.nodeValue=eur.format(r.total);
   const g=goalInfo(r);
   $("bGoal").textContent=g.map(x=>x.short).join(", ");
   $("bBarWrap").hidden=!g.length;
@@ -11,12 +13,12 @@ function renderBand(){
 }
 
 
-function go(s){
+function go(s,keepSel){
   screen=s;
   $("v-jour").hidden=s!=="jour";$("v-mois").hidden=s!=="mois";$("v-reg").hidden=s!=="reg";
   document.querySelectorAll(".tabbar button").forEach(b=>{if(b.dataset.go===s)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   if(s==="jour")renderJour();
-  if(s==="mois"){[payY,payM]=payOf(parse(curDate));renderMois()}
+  if(s==="mois"){if(!keepSel)selDk=curDate;renderMois()}
   if(s==="reg")fillSettings();
   renderBand();window.scrollTo(0,0);
 }

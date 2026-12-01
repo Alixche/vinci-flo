@@ -1,8 +1,7 @@
-// Écran Réglages : taux, objectif, liste des activités, nuit et période de paie.
+// Écran Réglages : objectif d’heures, liste des activités, nuit et périodes, sauvegarde.
 function fillSettings(){
-  $("sTJ").value=S.tauxJour||"";$("sTN").value=S.tauxNuit||"";$("sPan").value=S.panier||"";$("sAE").value=S.astrEff||"";$("sAN").value=S.astrNon||"";
-  $("sOM").value=S.objMontant||"";$("sOH").value=S.objHeures||"";
-  $("sND").value=S.nuitDebut;$("sNF").value=S.nuitFin;$("sPD").value=S.paieDebut;$("sPF").value=S.paieFin;$("sPent").checked=!!S.pentecote;
+  $("sOH").value=S.objHeures||"";
+  $("sND").value=S.nuitDebut;$("sNF").value=S.nuitFin;$("sPD").value=S.paieDebut;$("sPent").checked=!!S.pentecote;
   renderCatList();
 }
 function renderCatList(){
@@ -19,15 +18,14 @@ function addCatFromSettings(){const n=$("newCatS").value.trim();if(!n)return;
 $("addCatS").onclick=addCatFromSettings;
 $("newCatS").addEventListener("keydown",e=>{if(e.key==="Enter")addCatFromSettings()});
 function saveSettings(){
-  const pd=Math.round(+$("sPD").value),pf=Math.round(+$("sPF").value);
-  if(!(pd>=1&&pd<=31&&pf>=1&&pf<=31)){$("sErr").textContent="Les jours du mois de paie doivent être compris entre 1 et 31.";return}
+  const pd=Math.round(+$("sPD").value);
+  if(!(pd>=1&&pd<=31)){$("sErr").textContent="Le jour de début des périodes doit être compris entre 1 et 31.";return}
   if(!$("sND").value||!$("sNF").value){$("sErr").textContent="Indiquez le début et la fin de la nuit.";return}
   $("sErr").textContent="";
-  Object.assign(S,{tauxJour:+$("sTJ").value||0,tauxNuit:+$("sTN").value||0,panier:+$("sPan").value||0,astrEff:+$("sAE").value||0,astrNon:+$("sAN").value||0,
-    objMontant:+$("sOM").value||0,objHeures:+$("sOH").value||0,nuitDebut:$("sND").value,nuitFin:$("sNF").value,paieDebut:pd,paieFin:pf,pentecote:$("sPent").checked});
+  Object.assign(S,{objHeures:+$("sOH").value||0,nuitDebut:$("sND").value,nuitFin:$("sNF").value,paieDebut:pd,pentecote:$("sPent").checked});
   persist("settings",S);renderBand();
 }
-["sTJ","sTN","sPan","sAE","sAN","sOM","sOH","sND","sNF","sPD","sPF","sPent"].forEach(id=>$(id).addEventListener("change",saveSettings));
+["sOH","sND","sNF","sPD","sPent"].forEach(id=>$(id).addEventListener("change",saveSettings));
 
 // ----- Sauvegarde et restauration -----
 const BACKUP_KEY="mes-heures-derniere-sauvegarde";

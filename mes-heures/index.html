@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mes heures</title>
 <meta name="theme-color" content="#192030">
-<meta name="description" content="Suivi des heures, paniers, astreintes et paie estimée">
+<meta name="description" content="Suivi des heures de travail, des paniers et des astreintes">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -15,8 +15,8 @@
 
 <div class="band" aria-live="polite">
   <div class="band-in">
-    <div><span class="band-l" id="bLabel">Mois en cours</span><span class="band-h" id="bHours">0 h 00</span></div>
-    <div class="band-m" id="bMoney">0,00 €<small id="bGoal"></small></div>
+    <div><span class="band-l" id="bLabel">Période en cours</span><span class="band-h" id="bHours">0 h 00</span></div>
+    <div class="band-m"><small id="bGoal"></small></div>
   </div>
   <div class="bar" id="bBarWrap" hidden><i id="bBar"></i></div>
 </div>
@@ -55,14 +55,27 @@
       <div><h2 class="screen" id="pTitle"></h2><div class="range" id="pRange"></div></div>
       <button class="navbtn" id="pNext" aria-label="Période suivante">›</button>
     </div>
+    <label class="f">Aller à la période<select id="pSelect"></select></label>
+    <details class="panel pedit" id="pEdit">
+      <summary>Modifier les dates de cette période</summary>
+      <div class="fields">
+        <label class="f">Du<input type="date" id="pDebut"></label>
+        <label class="f">Au<input type="date" id="pFin"></label>
+      </div>
+      <p class="hint">Exemple : du 19 novembre au 31 décembre pour la dernière période de l’année. Les périodes voisines s’ajustent toutes seules : aucune journée n’est perdue.</p>
+      <div class="err" id="pErr" role="alert"></div>
+      <div class="row">
+        <button class="btn small" id="pSave">Enregistrer ces dates</button>
+        <button class="btn ghost small" id="pReset" hidden>Revenir aux dates automatiques</button>
+      </div>
+    </details>
     <div class="panel" id="goalBox"></div>
     <div class="panel">
       <h3>Récapitulatif</h3>
-      <div id="warnRates" class="warn" hidden>Renseignez votre taux horaire dans Réglages pour obtenir un montant.</div>
       <table class="slip">
-        <thead><tr><th colspan="2">Élément</th><th>Quantité</th><th class="rate">Taux</th><th>Montant</th></tr></thead>
+        <thead><tr><th colspan="2">Élément</th><th>Heures</th></tr></thead>
         <tbody id="slipBody"></tbody>
-        <tfoot><tr><td colspan="3" id="totLabel">Total brut estimé</td><td class="rate"></td><td id="total">0,00 €</td></tr></tfoot>
+        <tfoot><tr><td colspan="2">Total des heures</td><td id="total">0 h 00</td></tr></tfoot>
       </table>
       <div class="counters" id="counters"></div>
     </div>
@@ -83,7 +96,7 @@
       <p class="hint">Touchez un jour pour ouvrir sa saisie.</p>
     </div>
     <div class="panel">
-      <h3>Exporter le mois</h3>
+      <h3>Exporter la période</h3>
       <div class="row">
         <button class="btn ghost small" data-exp="pdf">PDF</button>
         <button class="btn ghost small" data-exp="xlsx">Excel</button>
@@ -96,18 +109,9 @@
   <section id="v-reg" class="stack" hidden>
     <h2 class="screen">Réglages</h2>
     <div class="panel">
-      <h3>Taux horaires</h3>
+      <h3>Objectif d’heures</h3>
       <div class="fields">
-        <label class="f">Taux de jour (€/h)<input type="number" id="sTJ" min="0" step="0.01" inputmode="decimal"></label>
-        <label class="f">Nuit, dimanche, férié (€/h)<input type="number" id="sTN" min="0" step="0.01" inputmode="decimal"></label>
-      </div>
-      <p class="hint">Un seul taux pour tout ? Mettez la même valeur dans les deux champs.</p>
-    </div>
-    <div class="panel">
-      <h3>Objectif du mois</h3>
-      <div class="fields">
-        <label class="f">Montant visé (€)<input type="number" id="sOM" min="0" step="10" inputmode="decimal" placeholder="Aucun"></label>
-        <label class="f">Heures visées<input type="number" id="sOH" min="0" step="1" inputmode="decimal" placeholder="Aucun"></label>
+        <label class="f full">Heures visées par période<input type="number" id="sOH" min="0" step="1" inputmode="decimal" placeholder="Aucun"></label>
       </div>
       <p class="hint">Le bandeau du haut et l’écran Mois indiquent ce qu’il reste à faire.</p>
     </div>
@@ -117,24 +121,14 @@
       <div class="addrow"><input class="inp" id="newCatS" placeholder="Nom du bateau, de la barge…" aria-label="Nouvelle activité"><button class="btn small" id="addCatS">Ajouter</button></div>
     </div>
     <div class="panel">
-      <h3>Panier et astreintes</h3>
-      <div class="fields">
-        <label class="f full">Panier repas (€)<input type="number" id="sPan" min="0" step="0.01" inputmode="decimal"></label>
-        <label class="f">Astreinte effectuée (€)<input type="number" id="sAE" min="0" step="0.01" inputmode="decimal"></label>
-        <label class="f">Astreinte non effectuée (€)<input type="number" id="sAN" min="0" step="0.01" inputmode="decimal"></label>
-      </div>
-      <p class="hint">Un panier est compté pour chaque activité de plus de 6 h (pause déduite), modifiable au cas par cas.</p>
-    </div>
-    <div class="panel">
-      <h3>Nuit et période de paie</h3>
+      <h3>Nuit et périodes</h3>
       <div class="fields">
         <label class="f">Début de la nuit<input type="time" id="sND"></label>
         <label class="f">Fin de la nuit<input type="time" id="sNF"></label>
-        <label class="f">Mois de paie : du jour<input type="number" id="sPD" min="1" max="31" step="1" inputmode="numeric"></label>
-        <label class="f">au jour<input type="number" id="sPF" min="1" max="31" step="1" inputmode="numeric"></label>
+        <label class="f full">Par défaut, une période commence le jour<input type="number" id="sPD" min="1" max="31" step="1" inputmode="numeric"></label>
         <label class="check full"><input type="checkbox" id="sPent">Lundi de Pentecôte férié</label>
       </div>
-      <p class="hint">Du 21 au 20 : la période commence le mois précédent. Du 1 au 31 : mois civil.</p>
+      <p class="hint">21 : périodes du 21 au 20 du mois suivant. 1 : mois civil (du 1er au 31). Pour une période différente (ex. du 19 novembre au 31 décembre), ouvrez-la dans l’écran Mois et modifiez ses dates.</p>
       <div class="err" id="sErr" role="alert"></div>
     </div>
     <div class="panel">

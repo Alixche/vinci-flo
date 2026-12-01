@@ -1,7 +1,7 @@
 // État de l’application et enregistrement dans le navigateur (localStorage).
 let S=structuredClone(DEF);   // réglages
 let DAYS={};                  // journées : "AAAA-MM-JJ" -> {date, vacations:[...], astreinte}
-let curDate, payY, payM, screen="jour";
+let curDate, selDk, screen="jour";
 
 function cleanDay(day){
   return{date:day.date,astreinte:day.astreinte||"none",vacations:day.vacations.map(v=>{
@@ -18,6 +18,7 @@ function saveSoon(dk,now){
   if(now)commit();else timers[dk]=setTimeout(commit,600);
 }
 function persist(id,data){localSave()}
-function localSave(){try{localStorage.setItem(LS,JSON.stringify({settings:S,days:DAYS}))}catch(e){}}
-function mergeSettings(o){const s={...structuredClone(DEF),...(o||{})};if(!Array.isArray(s.categories))s.categories=[...DEF.categories];return s}
+let saveWarned=false;
+function localSave(){try{localStorage.setItem(LS,JSON.stringify({settings:S,days:DAYS}));saveWarned=false}catch(e){if(!saveWarned){saveWarned=true;toast("Attention : l’enregistrement a échoué. Faites une sauvegarde dans Réglages.")}}}
+function mergeSettings(o){const s={...structuredClone(DEF),...(o||{})};if(!Array.isArray(s.categories))s.categories=[...DEF.categories];if(!Array.isArray(s.periodes))s.periodes=[];OLD_KEYS.forEach(k=>delete s[k]);return s}
 function localLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||"null");if(j){S=mergeSettings(j.settings);DAYS=j.days||{}}}catch(e){}}

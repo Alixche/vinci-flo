@@ -126,6 +126,7 @@ label.f textarea{resize:vertical;min-height:44px}
 .slip td{padding:8px 0;border-bottom:1px dashed var(--line);text-align:right;white-space:nowrap}
 .slip td:first-child{text-align:left;white-space:normal;padding-right:8px}
 .slip td.sw{width:10px;padding-right:8px}
+.slip tbody td:nth-child(2){text-align:left;white-space:normal}
 .sw i{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle}
 .slip tfoot td{border-bottom:0;padding-top:12px;font-family:var(--cond);font-weight:700;font-size:1.5rem}
 .slip tfoot td:first-child{font-family:var(--body);font-weight:600;font-size:1rem}
@@ -170,3 +171,8 @@ label.f textarea{resize:vertical;min-height:44px}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:9px 15px;border-radius:9px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:calc(100vw - 32px)}
 .toast.show{opacity:1}
 @media (prefers-reduced-motion:reduce){.toast,.band .bar i{transition:none}}
+/* Modification des dates d’une période (écran Mois) */
+.pedit summary{cursor:pointer;font-weight:600;color:var(--focus);list-style-position:inside}
+.pedit[open] summary{margin-bottom:12px}
+.pedit .row{margin-top:10px}
+#pSelect{margin-top:4px}

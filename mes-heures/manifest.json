@@ -1,7 +1,7 @@
 {
   "name": "Mes heures",
   "short_name": "Mes heures",
-  "description": "Suivi des heures, paniers, astreintes et estimation de la paie du mois.",
+  "description": "Suivi des heures de travail, des paniers et des astreintes, par période.",
   "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",

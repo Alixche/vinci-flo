@@ -1,7 +1,7 @@
 // Service worker : garde une copie de l'application sur le téléphone
 // pour qu'elle s'ouvre et fonctionne sans réseau.
 // À chaque mise à jour de l'application, augmentez le numéro de VERSION.
-const VERSION = "mes-heures-v2";
+const VERSION = "mes-heures-v3";
 
 const FICHIERS = [
   "./",
