@@ -19,6 +19,6 @@ function saveSoon(dk,now){
 }
 function persist(id,data){localSave()}
 let saveWarned=false;
-function localSave(){try{localStorage.setItem(LS,JSON.stringify({settings:S,days:DAYS}));saveWarned=false}catch(e){if(!saveWarned){saveWarned=true;toast("Attention : l’enregistrement a échoué. Faites une sauvegarde dans Réglages.")}}}
+function localSave(){try{localStorage.setItem(LS,JSON.stringify({settings:S,days:DAYS}));saveWarned=false;if(typeof cloudSoon==="function")cloudSoon()}catch(e){if(!saveWarned){saveWarned=true;toast("Attention : l’enregistrement a échoué. Faites une sauvegarde dans Réglages.")}}}
 function mergeSettings(o){const s={...structuredClone(DEF),...(o||{})};if(!Array.isArray(s.categories))s.categories=[...DEF.categories];if(!Array.isArray(s.periodes))s.periodes=[];OLD_KEYS.forEach(k=>delete s[k]);return s}
 function localLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||"null");if(j){S=mergeSettings(j.settings);DAYS=j.days||{}}}catch(e){}}

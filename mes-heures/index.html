@@ -132,6 +132,13 @@
       <div class="err" id="sErr" role="alert"></div>
     </div>
     <div class="panel">
+      <h3>Sauvegarde en ligne</h3>
+      <p class="hint" style="margin-top:0" id="cloudInfo"></p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn small" id="cloudBtn" hidden></button>
+      </div>
+    </div>
+    <div class="panel">
       <h3>Sauvegarde</h3>
       <p class="hint" style="margin-top:0">Vos données sont enregistrées sur ce téléphone. Gardez une copie de temps en temps, par exemple en fin de mois : elle permet de tout récupérer après un changement de téléphone ou un effacement de Chrome.</p>
       <div class="row" style="margin-top:12px">
@@ -169,5 +176,11 @@
 <script src="js/reglages.js"></script>
 <script src="js/exports.js"></script>
 <script src="js/app.js"></script>
+
+<!-- Sauvegarde en ligne (Firebase, copié en local pour marcher hors ligne) -->
+<script src="lib/firebase-app-compat.js"></script>
+<script src="lib/firebase-auth-compat.js"></script>
+<script src="lib/firebase-firestore-compat.js"></script>
+<script src="js/cloud.js"></script>
 </body>
 </html>

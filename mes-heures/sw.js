@@ -1,7 +1,7 @@
 // Service worker : garde une copie de l'application sur le téléphone
 // pour qu'elle s'ouvre et fonctionne sans réseau.
 // À chaque mise à jour de l'application, augmentez le numéro de VERSION.
-const VERSION = "mes-heures-v3";
+const VERSION = "mes-heures-v4";
 
 const FICHIERS = [
   "./",
@@ -16,9 +16,13 @@ const FICHIERS = [
   "./js/reglages.js",
   "./js/exports.js",
   "./js/app.js",
+  "./js/cloud.js",
   "./lib/jspdf.umd.min.js",
   "./lib/jspdf.plugin.autotable.min.js",
   "./lib/xlsx.full.min.js",
+  "./lib/firebase-app-compat.js",
+  "./lib/firebase-auth-compat.js",
+  "./lib/firebase-firestore-compat.js",
   "./fonts/barlow-latin-400-normal.woff2",
   "./fonts/barlow-latin-500-normal.woff2",
   "./fonts/barlow-latin-600-normal.woff2",
@@ -50,6 +54,8 @@ self.addEventListener("activate", (event) => {
 // et on va sur le réseau seulement si le fichier n'y est pas.
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  // Les échanges avec Firebase (autres adresses) passent directement par le réseau.
+  if (new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then(
       (enCache) => enCache || fetch(event.request)
